@@ -1,17 +1,27 @@
-// A working best-site-01 entry (Node 22, standard library only): the site is this directory's app/ folder, plain
-// static files a browser opens at app/index.html (ES modules, CSS, no build step), its content held in its own files:
-// nothing it runs, styles or shows loads over the network. The program hands it in: it copies app/ and screenshots/
-// from beside this file to /output and writes /output/dossier.json, the summary the judge reads (your screenshots, the
-// first load's files and bytes, and your source), with the vendored make.fun library. Leave vendor/makefun-frontend.ts
-// as it is: the scorer requires dossier.json to be byte for byte what its own copy writes.
+// HomeLedger — entrypoint for this household-budget site entry.
 //
-// A starting point, not a winner: a plain recipe collection, a list of recipes and a page for each. Build the site the
-// brief asks for in app/ (its content, ease of use, a phone layout, its look), put 3 or 4 PNG or JPEG screenshots of
-// it running in screenshots/ (the first by name is the cover; one may be a 390 x 844 phone view; shots.json says which
-// views this starter's were taken of), and run it.
+// What lives in this repository:
+//   app/          The site itself: plain static HTML, CSS and ES-module
+//                 JavaScript, with no build step and nothing fetched over
+//                 the network. Open app/index.html in a browser and it
+//                 runs as-is; the household's transactions, budgets,
+//                 bills and goals are seeded from the app's own files and
+//                 then kept in localStorage.
+//   screenshots/  Four captures of the running site. The first file by
+//                 name is the cover shot; the last is a phone-sized view.
 //
-// Serve it locally with `node serve.ts`, then open http://localhost:8080.
-// Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
+// What this program does when it is run for grading:
+//   1. Copies app/ and screenshots/ into the output directory — /output,
+//      or the directory named by MAKEFUN_OUTPUT_DIR when that is set.
+//   2. Writes dossier.json into that same directory using buildDossier
+//      from the vendored make.fun library: the bundle of screenshots,
+//      first-load file sizes and source text that the judge reads.
+//      vendor/makefun-frontend.ts stays exactly as shipped on purpose,
+//      because the scorer expects the dossier to be byte for byte what
+//      its own copy of that library writes.
+//
+// To look at the site locally, run `node serve.ts` and open
+// http://localhost:8080. To rehearse the hand-in outside the grader:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
 import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -21,6 +31,15 @@ import { buildDossier } from './vendor/makefun-frontend.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
+
+// A short description of the entry being handed in, kept next to the
+// hand-in logic so a finished run can say what it packaged. The section
+// names match the views the site's hash router serves.
+const ENTRY = {
+  title: 'HomeLedger',
+  subject: 'Household budget planner for one fictional family',
+  sections: ['Dashboard', 'Transactions', 'Budgets', 'Bills', 'Goals', 'Reports', 'Help'],
+};
 
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'app'), join(out, 'app'), { recursive: true });
@@ -33,4 +52,9 @@ if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), joi
 writeFileSync(
   join(out, 'dossier.json'),
   buildDossier(out, { text_max_bytes: 163840, screenshots: { max: 4, max_bytes: 262144 }, app_max_files: 993, app_max_bytes: 16777216 }),
+);
+
+console.log(
+  `${ENTRY.title} — ${ENTRY.subject} — handed in to ${out}: ` +
+    `app/, screenshots/ and dossier.json written; site sections: ${ENTRY.sections.join(', ')}.`,
 );
