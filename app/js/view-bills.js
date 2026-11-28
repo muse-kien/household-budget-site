@@ -16,7 +16,7 @@ export function renderBills(root) {
     return '<tr><td>' + escapeHtml(b.name) + '</td><td>Day ' + b.dueDay + '</td><td>' + escapeHtml(b.category) + '</td>'
       + '<td class="num">' + formatMoney(b.amount) + '</td>'
       + '<td><span class="badge ' + (paid ? 'badge-paid' : 'badge-due') + '">' + (paid ? 'Paid' : 'Unpaid') + '</span></td>'
-      + '<td><button type="button" class="btn btn-small" data-toggle-bill="' + b.id + '">' + (paid ? 'Mark unpaid' : 'Mark paid') + '</button></td></tr>';
+      + '<td><button type="button" class="btn btn-small" data-toggle-bill="' + escapeHtml(String(b.id)) + '">' + (paid ? 'Mark unpaid' : 'Mark paid') + '</button></td></tr>';
   }).join('');
 
   root.innerHTML =

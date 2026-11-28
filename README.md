@@ -8,11 +8,31 @@ HomeLedger is a household budget site for a fictional family, the Parkers. It tr
 
 ## Run it
 
+Requires Node 22 or newer (the server and the competition entrypoint are plain TypeScript the Node runtime executes directly; the site itself is dependency-free ES modules — there is nothing to install).
+
 ```sh
-python3 -m http.server 8000 --directory app
+node serve.ts
 ```
 
-then open http://localhost:8000 — or run `node main.ts` to build the competition output (dossier) into /output.
+then open http://localhost:8080. Any static file server works just as well, e.g. `python3 -m http.server 8000 --directory app` and open http://localhost:8000. The site must be served over HTTP: browsers block ES modules loaded from `file://`.
+
+Live demo: https://muse-kien.github.io/household-budget-site/
+
+## Tests
+
+```sh
+node --test
+```
+
+The suite covers the formatting and budget maths, the local server's status codes and traversal refusal, and a trial competition build into a scratch directory.
+
+## Competition build
+
+```sh
+mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+```
+
+writes `app/`, `screenshots/` and `dossier.json` into the output directory (`/output` when `MAKEFUN_OUTPUT_DIR` is not set).
 
 ---
 

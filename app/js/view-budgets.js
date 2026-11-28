@@ -19,7 +19,7 @@ export function renderBudgets(root) {
       + '<span class="badge ' + (over ? 'badge-over' : 'badge-ok') + '">' + (over ? 'Over by ' + formatMoney(-remaining) : formatMoney(remaining) + ' left') + '</span></div>'
       + '<p class="budget-numbers"><strong>' + formatMoney(spent) + '</strong> spent of <strong>' + formatMoney(limit) + '</strong> (' + formatPercent(ratio) + ')</p>'
       + progressBar(ratio, over)
-      + '<form class="inline-form" data-budget-form="' + category + '"><label>New monthly limit (USD)'
+      + '<form class="inline-form" data-budget-form="' + escapeHtml(category) + '"><label>New monthly limit (USD)'
       + '<input type="number" name="limit" min="0" step="1" value="' + limit + '"></label>'
       + '<button type="submit" class="btn btn-small btn-primary">Save limit</button></form></article>';
   }).join('');

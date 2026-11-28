@@ -16,7 +16,7 @@ export function renderGoals(root) {
       + '<p class="budget-numbers"><strong>' + formatMoney(goal.saved) + '</strong> of <strong>' + formatMoney(goal.target) + '</strong>'
       + (done ? ' — goal reached.' : ' — ' + formatMoney(remaining) + ' to go') + '</p>'
       + progressBar(ratio, false)
-      + '<form class="inline-form" data-goal-form="' + goal.id + '"><label>Add contribution (USD)'
+      + '<form class="inline-form" data-goal-form="' + escapeHtml(String(goal.id)) + '"><label>Add contribution (USD)'
       + '<input type="number" name="amount" min="0.01" step="0.01" placeholder="50.00" required></label>'
       + '<button type="submit" class="btn btn-small btn-primary">Add</button></form></article>';
   }).join('');

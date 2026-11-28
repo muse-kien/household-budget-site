@@ -6,7 +6,10 @@ import { loadState, monthIncome, monthSpent, spentByCategory, sixMonthTrend, rec
 import { donutChart, trendChart } from './charts.js';
 
 export function progressBar(ratio, over) {
-  const pct = Math.min(100, Math.max(0, ratio * 100));
+  // Callers divide by a budget limit or a goal target; a zero or missing
+  // denominator is guarded there, and a non-finite ratio is clamped to an
+  // empty bar here so "NaN%" can never reach the page.
+  const pct = Math.min(100, Math.max(0, (Number.isFinite(ratio) ? ratio : 0) * 100));
   return '<div class="progress' + (over ? ' progress-over' : '') + '"><div class="progress-fill" style="width:' + pct.toFixed(1) + '%"></div></div>';
 }
 
@@ -37,7 +40,7 @@ export function renderDashboard(root) {
   }).join('');
 
   const recent = recentTransactions(6).map((t) =>
-    '<li><div><strong>' + escapeHtml(t.desc) + '</strong><span class="muted block">' + formatDate(t.date) + ' · ' + escapeHtml(t.category) + '</span></div>'
+    '<li><div><strong>' + escapeHtml(t.desc) + '</strong><span class="muted block">' + escapeHtml(formatDate(t.date)) + ' · ' + escapeHtml(t.category) + '</span></div>'
     + '<span class="' + (t.amount >= 0 ? 'amount-in' : 'amount-out') + '">' + formatSignedMoney(t.amount) + '</span></li>'
   ).join('');
 

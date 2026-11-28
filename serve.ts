@@ -19,29 +19,47 @@ const MIME: Record<string, string> = {
   '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
+  '.gif': 'image/gif',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.ico': 'image/x-icon',
+  '.woff': 'font/woff',
   '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
   '.webmanifest': 'application/manifest+json',
 };
 
+// Sent on every response, errors included, so a browser never sniffs a
+// different content type than the one declared here.
+const NOSNIFF = { 'x-content-type-options': 'nosniff' };
+
 createServer((request, response) => {
-  const url = new URL(request.url ?? '/', 'http://localhost');
+  // Work from the raw request target: the WHATWG URL parser normalises dot
+  // segments away, so by the time a '/../x' request were resolved it would
+  // look like an ordinary in-app path. Decode it here, refuse any '..'
+  // segment outright, and keep the resolved-path check below as a backstop.
+  const target = (request.url ?? '/').split(/[?#]/)[0];
   let pathname: string;
   try {
-    pathname = decodeURIComponent(url.pathname);
+    pathname = decodeURIComponent(target);
   } catch {
-    response.writeHead(400).end('bad request');
+    response.writeHead(400, NOSNIFF).end('bad request');
+    return;
+  }
+  if (pathname.split('/').includes('..')) {
+    response.writeHead(403, NOSNIFF).end('forbidden');
     return;
   }
   if (pathname.endsWith('/')) pathname += 'index.html';
   const file = resolve(join(root, normalize(pathname)));
   if (file !== root && !file.startsWith(root + sep)) {
-    response.writeHead(403).end('forbidden');
+    response.writeHead(403, NOSNIFF).end('forbidden');
     return;
   }
   let size: number;
@@ -50,10 +68,11 @@ createServer((request, response) => {
     if (!stats.isFile()) throw new Error('not a file');
     size = stats.size;
   } catch {
-    response.writeHead(404).end('not found');
+    response.writeHead(404, NOSNIFF).end('not found');
     return;
   }
   response.writeHead(200, {
+    ...NOSNIFF,
     'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
     'content-length': size,
     'cache-control': 'no-store',

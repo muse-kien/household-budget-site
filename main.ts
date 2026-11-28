@@ -3,10 +3,13 @@
 // What lives in this repository:
 //   app/          The site itself: plain static HTML, CSS and ES-module
 //                 JavaScript, with no build step and nothing fetched over
-//                 the network. Open app/index.html in a browser and it
-//                 runs as-is; the household's transactions, budgets,
-//                 bills and goals are seeded from the app's own files and
-//                 then kept in localStorage.
+//                 the network. It has to be served over HTTP — browsers
+//                 block ES modules loaded from file:// — so run
+//                 `node serve.ts` (or `python3 -m http.server 8000
+//                 --directory app`) and open the local URL. The
+//                 household's transactions, budgets, bills and goals are
+//                 seeded from the app's own files and then kept in
+//                 localStorage.
 //   screenshots/  Four captures of the running site. The first file by
 //                 name is the cover shot; the last is a phone-sized view.
 //

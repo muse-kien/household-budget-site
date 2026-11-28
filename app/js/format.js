@@ -12,7 +12,18 @@ export function formatSignedMoney(amount) {
 }
 
 export function formatPercent(ratio) {
-  return Math.round(ratio * 100) + '%';
+  // A missing or non-finite ratio (say, a budget with no limit yet) reads as
+  // 0% rather than leaking "NaN%" into the page.
+  return Math.round((Number.isFinite(ratio) ? ratio : 0) * 100) + '%';
+}
+
+// Today in local time as 'YYYY-MM-DD', the value a date input expects.
+// Uses the local getters on purpose: toISOString() would give the UTC date,
+// which is a day off for much of the planet late in the evening.
+export function todayLocal() {
+  const now = new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  return now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
 }
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];

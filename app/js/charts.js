@@ -1,7 +1,7 @@
 // Inline SVG charts, generated as strings: a category donut and a bar trend.
 
 import { CATEGORY_COLORS } from './data.js';
-import { formatMoney, shortMonth } from './format.js';
+import { formatMoney, shortMonth, escapeHtml } from './format.js';
 
 function polar(cx, cy, r, angleDeg) {
   const rad = ((angleDeg - 90) * Math.PI) / 180;
@@ -33,7 +33,7 @@ export function donutChart(entries, total) {
     const end = Math.min(angle + sweep, angle + 359.9);
     paths += '<path d="' + arcPath(cx, cy, r, angle, end) + '" fill="none" stroke="'
       + (CATEGORY_COLORS[entry.category] || '#888888') + '" stroke-width="' + stroke + '">'
-      + '<title>' + entry.category + ': ' + formatMoney(entry.amount) + '</title></path>';
+      + '<title>' + escapeHtml(entry.category) + ': ' + formatMoney(entry.amount) + '</title></path>';
     angle += sweep;
   }
   return '<svg viewBox="0 0 ' + size + ' ' + size + '" class="chart" role="img" aria-label="Spending by category donut chart">'
